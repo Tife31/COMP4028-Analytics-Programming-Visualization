@@ -1,0 +1,91 @@
+---
+title: "G1_Assignment1"
+output: pdf_document
+date: "2026-06-29"
+---
+
+library(tidyverse) 
+library(ggplot2) 
+
+```{r RiskFactor}
+
+library(tidyverse) 
+library(ggplot2)
+#Invoking the required packages 
+#Read the dataset 
+RiskFactor = read.csv("dirty_v3_path.csv") 
+
+
+#List the structure of data 
+str(RiskFactor) 
+
+#List the variables in dataset 
+names(RiskFactor) 
+
+#Print the top 15 rows of dataset 
+head(RiskFactor, n=15) 
+
+#User defined function 
+#Calculate the average age while ignoring the missing value 
+average_age = function(age){mean(age, na.rm=TRUE)} 
+average_age(RiskFactor$Age) 
+
+#To filter for diabetics that are overweight
+Diabetics  = RiskFactor %>% filter(Medical.Condition == "Diabetes", BMI > 30) 
+
+#Independent Variable: Length of Stay 
+#Create a new data frame by joining those variables from your dataset. 
+Analysis_Data  =  RiskFactor[c("Age", "Gender", "BMI", "Smoking", "Physical.Activity",  
+"Glucose", "Blood.Pressure", "Cholesterol", "HbA1c", "LengthOfStay")] 
+
+#Getting rid of rows with NA values 
+intNA = sum(is.na(Analysis_Data)) 
+Analysis_Data = na.omit(Analysis_Data) 
+
+#Checking for duplicates  
+intDupAD = sum(duplicated(Analysis_Data)) 
+dupAD = duplicated(Analysis_Data) 
+print(intDupAD)
+
+#Rename some of the column names in your dataset 
+names(Analysis_Data)[names(Analysis_Data) == "Age"] <- "PatientAge" 
+names(Analysis_Data)[names(Analysis_Data) == "BMI"] <- "BodyMassIndex" 
+names(Analysis_Data)[names(Analysis_Data) == "Glucose"] <- "BloodGlucose" 
+names(Analysis_Data)[names(Analysis_Data) == "Cholesterol"] <- "TotalCholesterol" 
+names(Analysis_Data)[names(Analysis_Data) == "LengthOfStay"] <- "HospitalStay" 
+names(Analysis_Data) 
+
+#Add new variables in your data frame by using a mathematical function 
+Analysis_Data<-Analysis_Data %>% mutate(BMI_Double = BodyMassIndex*2) 
+Analysis_Data<-Analysis_Data %>% mutate(Glucose_Double = BloodGlucose*2) 
+Analysis_Data<-Analysis_Data %>% mutate(Total_Risk_Score = BodyMassIndex + BloodGlucose + TotalCholesterol) 
+names(Analysis_Data) 
+
+#Create a training set using random number generator engine. 
+#For training/validation datasets we use 70/30 split. 
+TrainingData = Analysis_Data%>%sample_frac(0.7, replace = FALSE) 
+
+#Print the summary statistics of dataset. 
+#This data gives us statistical information about values distribution across our dataset, including parameters like min, max, median, mean, Q1 and Q3 metric 
+summary(Analysis_Data) 
+
+#Use any of the numerical variables from the dataset and perform the the following statistical functions: mean, mode, range, median. 
+#Rage function gives us information about the lowest and highest values in "BodyMassIndex" column. 
+#The lowest value in the "BodyMassIndex" is 7.67, the highest is 53.27. 
+BodyMassIndex_Range = range(Analysis_Data$BodyMassIndex) 
+BodyMassIndex_Range 
+ 
+
+#Blood Glucose and HbA1c both measure blood sugar, so we expect them to be related  
+#Plot a scatter plot for Blood Glucose and HbA1c  
+ggplot(data = Analysis_Data, aes(x = BloodGlucose, y = HbA1c)) + geom_point()  
+
+#Gender and Smoking are both categorical, so a bar plot can show how many smokers and non-smokers fall within each gender  
+#Plot a bar plot for Gender and Smoking status  
+ggplot(data = Analysis_Data, aes(x = Gender, fill = factor(Smoking))) + geom_bar()  
+
+#Pearson puts a number on the scatter plot relationship; both variables are numeric  
+#Find the correlation between Blood Glucose and HbA1c using Pearson correlation  
+cor(Analysis_Data$BloodGlucose, Analysis_Data$HbA1c, method = "pearson")  
+#Result ~0.62: moderate-to-strong positive, higher glucose goes with higher HbA1c
+```
